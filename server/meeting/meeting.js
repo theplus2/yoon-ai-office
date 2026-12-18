@@ -13,6 +13,7 @@ const MODES = {
 };
 
 const clamp = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d; };
+const stripMd = (s) => String(s).replace(/^[\s#>*\-\d.)]+/gm, ' ').replace(/[*_`]/g, '');
 const short = (s, n) => { const t = String(s).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const stamp = (d = new Date()) => d.toISOString().replace(/[-:]/g, '').replace(/\..*/, '').replace('T', '-');
 
@@ -85,7 +86,7 @@ class Meeting {
 
   say(who, label, text, round) {
     this.transcript.push({ who, label, text, round: round || 0, ts: Date.now() });
-    this.emit({ kind: 'meeting', phase: 'say', who, label, round: round || 0, snippet: short(text, 80), text: text.slice(0, 4000), ts: Date.now() });
+    this.emit({ kind: 'meeting', phase: 'say', who, label, round: round || 0, snippet: short(stripMd(text), 80), text: text.slice(0, 4000), ts: Date.now() });
   }
 
   // 여러 참석자에게 동시에 물어보고, 성공한 답만 돌려준다. 실패는 로그로 남기고 계속 진행.

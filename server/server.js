@@ -74,7 +74,7 @@ async function startMeeting(body) {
   const rehearsal = !!body.rehearsal;
   const adapters = {}; const preAbsent = {};
   if (rehearsal) {
-    const delays = { claude: 1400, codex: 2100, agy: 1700 };
+    const delays = { claude: 2800, codex: 4200, agy: 3400 }; // 입장·이동 연출을 볼 수 있도록 실제보다 느리게
     wanted.forEach((id) => { adapters[id] = makeFake(id, { delayMs: delays[id] }); });
   } else {
     const st = await adapterStatus(false);

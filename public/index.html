@@ -8,9 +8,10 @@
 </head>
 <body>
   <header>
-    <h1>🏢 윤's AI Office <small>1단계 · 사무실</small></h1>
+    <h1>🏢 윤's AI Office <small>2단계 · 회의실</small></h1>
     <div class="right">
       <span id="conn" class="bad">연결 중…</span>
+      <button id="tod" type="button" class="ghost" title="시간대 바꾸기">🕒 자동</button>
       <button id="demo" type="button">데모 재생</button>
     </div>
   </header>
@@ -20,13 +21,69 @@
         <canvas id="office" width="384" height="216" aria-label="픽셀 사무실"></canvas>
         <div id="overlay"></div>
       </div>
-      <p class="hint">직원이 출근하고, 일하고, 퇴근하는 모습이 Claude Code 훅 이벤트로 실시간 표시됩니다. 명령어·프롬프트 원문은 기본적으로 가려집니다.</p>
+      <p class="hint">직원이 출근하고 일하고 퇴근하는 모습과, 사장님이 소집한 회의(다른 회사 직원 포함)가 실시간으로 표시됩니다. 명령어·파일명·프롬프트는 기본적으로 가려집니다(회의 내용은 사장님이 직접 올린 안건이라 표시됩니다).</p>
     </section>
     <aside>
-      <h2>직원 명단 <span id="count" class="badge">0</span></h2>
-      <ul id="roster"></ul>
-      <h2>업무 일지</h2>
-      <ul id="log"></ul>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="staff" aria-selected="true">직원·일지</button>
+        <button type="button" role="tab" data-tab="meet" aria-selected="false">회의 소집</button>
+        <button type="button" role="tab" data-tab="minutes" aria-selected="false">회의록</button>
+      </div>
+
+      <div id="tab-staff" class="tabpanel" role="tabpanel">
+        <h2>직원 명단 <span id="count" class="badge">0</span></h2>
+        <ul id="roster"></ul>
+        <h2>업무 일지</h2>
+        <ul id="log"></ul>
+      </div>
+
+      <div id="tab-meet" class="tabpanel" role="tabpanel" hidden>
+        <fieldset class="modes">
+          <legend>회의 종류</legend>
+          <label><input type="radio" name="mode" value="critique" checked><span>🔍 비평</span></label>
+          <label><input type="radio" name="mode" value="beginner"><span>🌱 초보자 시선</span></label>
+          <label><input type="radio" name="mode" value="ideas"><span>💡 아이디어 N개</span></label>
+          <label><input type="radio" name="mode" value="debate"><span>🥊 끝장 토론</span></label>
+        </fieldset>
+        <p id="mode-help" class="help"></p>
+
+        <label class="field" for="mt-material">안건 / 자료</label>
+        <textarea id="mt-material" rows="8" maxlength="12000"></textarea>
+        <div class="row"><button type="button" id="mt-last" class="ghost">직전 결과 불러오기</button><span class="muted">최대 12,000자</span></div>
+
+        <fieldset class="att">
+          <legend>참석자 <button type="button" id="mt-refresh" class="link">상태 새로고침</button></legend>
+          <label><input type="checkbox" id="att-claude" checked> Claude <small>Anthropic</small> <span id="st-claude" class="st">확인 중</span></label>
+          <label><input type="checkbox" id="att-codex" checked> Codex <small>OpenAI</small> <span id="st-codex" class="st">확인 중</span></label>
+          <label><input type="checkbox" id="att-agy" checked> Antigravity <small>Google</small> <span id="st-agy" class="st">확인 중</span></label>
+        </fieldset>
+
+        <details class="opts">
+          <summary>상한 설정 (쿼터 보호)</summary>
+          <div class="grid">
+            <label>라운드 <input type="number" id="opt-rounds" value="3" min="1" max="6"></label>
+            <label>호출 횟수 <input type="number" id="opt-calls" value="30" min="3" max="60"></label>
+            <label>전체 시간(초) <input type="number" id="opt-sec" value="900" min="30" max="1800"></label>
+            <label id="row-ideas" hidden>목표 개수 <input type="number" id="opt-ideas" value="100" min="10" max="150"></label>
+          </div>
+          <p class="muted">호출 1회 = 각 회사 구독 쿼터 사용. 서버가 이 값을 넘지 못하게 강제합니다.</p>
+        </details>
+
+        <label class="check"><input type="checkbox" id="mt-rehearsal"> 리허설 (가짜 AI · 쿼터 안 씀 · 화면 확인용)</label>
+        <label class="check" id="consent-row"><input type="checkbox" id="mt-consent"> 위 안건 내용이 선택한 회사(Anthropic·OpenAI·Google)의 서버로 전송됨을 확인했습니다.</label>
+
+        <div class="row actions"><button type="button" id="mt-start">회의 소집</button><button type="button" id="mt-stop" class="ghost" disabled>중단</button></div>
+        <p id="mt-status" role="status" aria-live="polite"></p>
+        <ul id="mt-live"></ul>
+      </div>
+
+      <div id="tab-minutes" class="tabpanel" role="tabpanel" hidden>
+        <div id="minutes-actions" class="row" hidden><button type="button" id="minutes-copy" class="ghost">복사</button><button type="button" id="minutes-dl" class="ghost">.md 저장</button></div>
+        <p id="minutes-empty" class="muted">회의가 끝나면 회의록이 여기에 나타납니다. (파일로도 <code>data/meetings/</code> 에 저장됩니다)</p>
+        <div id="minutes-view" class="md"></div>
+        <h2>지난 회의록</h2>
+        <ul id="minutes-history"></ul>
+      </div>
     </aside>
   </main>
   <script type="module" src="office.js"></script>

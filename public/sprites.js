@@ -21,7 +21,7 @@ const HAIRS = ['#2b2118', '#3a2a1c', '#5a3a1e', '#7a3b2e', '#1f1a2e', '#4a4a4a',
 function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 export function lookFor(id) {
   const h = hash(String(id));
-  return { skin: SKINS[h % SKINS.length], hair: HAIRS[(h >> 3) % HAIRS.length], style: (h >> 7) % 5 };
+  return { skin: SKINS[h % SKINS.length], hair: HAIRS[(h >>> 3) % HAIRS.length], style: (h >>> 7) % 5 };
 }
 
 export function shade(hex, amt) { // amt<0 어둡게, >0 밝게

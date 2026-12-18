@@ -39,7 +39,7 @@ function makeFake(id, { delayMs = 0, failWith = null } = {}) {
         case 'dedup': return '[]';
         case 'debateOpen': return `[${who}] 저는 이 안에 대해 이렇게 봅니다. 핵심 주장 1: 현실성. 핵심 주장 2: 비용.\n내 입장 한 줄 요약: ${who}의 1라운드 입장`;
         case 'debateRebut': return `## 상대 주장 중 인정하는 점\n- 일정 위험은 인정합니다 (새 근거: 지난 분기 사례).\n## 끝까지 반대하는 점\n- 비용 추정은 과장입니다.\n## 아직 아무도 말하지 않은 쟁점\n- 청년부 참여율.\n## 내 입장 한 줄 요약\n${who}의 ${meta.round}라운드 입장`;
-        case 'consensus': return JSON.stringify({ consensus: (meta.round || 1) >= 2, open_points: ['비용 추정 방식', '참여율 가정'] });
+        case 'consensus': return JSON.stringify({ consensus: (meta.round || 1) >= 4, open_points: ['비용 추정 방식', '참여율 가정'] });
         case 'synth': return `## 종합 (${who} 사회)\n- 공통 지적: 근거 보강 필요\n- 상충: 규모에 대한 의견이 갈림\n## 우선순위 TOP 5\n1. 근거 보강\n2. 구조 정리\n## 사장님이 판단해야 할 것\n- 범위를 줄일지 여부`;
         default: return `[${who}] 응답 #${seq}`;
       }
