@@ -32,16 +32,18 @@ Node.js 20 이상이 설치되어 있어야 합니다. 저장소 폴더의 `laun
 
 훅(hook)이 이벤트를 `hooks/emit.js` 로 넘기고, 이 스크립트가 로컬 서버(`127.0.0.1:4317`)에 전달합니다.
 
-**방법 A. 이 폴더에서 Claude Code 를 실행할 때만** — 이미 `.claude/settings.json` 에 들어 있습니다. 아무것도 안 해도 됩니다.
+**모든 프로젝트에서 켜기 (권장)** — 한 번만 실행하면 됩니다.
 
-**방법 B. 모든 프로젝트에서** — 아래 명령이 출력하는 JSON 을 `~/.claude/settings.json` 의 `hooks` 에 직접 병합하세요.
-(설정 파일을 자동으로 고치지 않습니다. 이미 `hooks` 가 있다면 항목을 합쳐야 합니다.)
+- Windows: `launchers\install-global-hooks.bat` 더블클릭
+- 그 외: `node scripts/install-global-hooks.js`
 
-> ⚠ **A 와 B 를 함께 쓰지 마세요.** 둘 다 켜져 있으면 이 폴더에서 Claude Code 를 실행할 때 모든 이벤트가 두 번 전송되어 일지가 두 배로 쌓입니다. B 를 쓴다면 이 리포의 `.claude/settings.json` 은 지우세요.
+사용자 전역 설정(`~/.claude/settings.json`)에 훅을 **추가**합니다. 기존 설정은 보존하고, 바꾸기 전에 `settings.json.bak-날짜시간` 으로 백업하며, 파일이 깨져 있으면 아무것도 건드리지 않고 멈춥니다. 여러 번 실행해도 중복되지 않고, 이 폴더를 옮겼다면 다시 실행하면 경로가 갱신됩니다. **이미 켜져 있는 Claude Code 는 껐다 켜야 적용됩니다.** 끄려면 `launchers\uninstall-global-hooks.bat` (또는 `--remove`). 미리 보기는 `--dry-run`.
 
-```bash
-npm run hooks:print
-```
+> 이 저장소에는 프로젝트용 `.claude/settings.json` 을 두지 않습니다. 전역 훅과 함께 있으면 이 폴더에서 모든 이벤트가 두 번 전송되기 때문입니다.
+>
+> 전역으로 켜면 **모든 프로젝트의 도구 사용 이벤트**가 내 컴퓨터의 `127.0.0.1:4317` 로만 전송됩니다(서버가 꺼져 있으면 그냥 버려짐). 기본 화면은 파일명·명령어를 가립니다.
+
+직접 병합하고 싶다면 `npm run hooks:print` 가 붙여 넣을 JSON 을 출력합니다.
 
 ## 직원(역할) 매핑
 
