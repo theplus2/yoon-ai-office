@@ -17,6 +17,17 @@ npm start
 
 브라우저에서 <http://localhost:4317> 을 열고 **‘데모 재생’** 을 누르면 Claude Code 없이도 사무실이 움직이는 것을 볼 수 있습니다.
 
+## 더블클릭으로 실행 / 바탕화면 바로가기
+
+Node.js 20 이상이 설치되어 있어야 합니다. 저장소 폴더의 `launchers/` 안에 있습니다.
+
+| | 한 번만 (바로가기 만들기) | 실행 |
+|---|---|---|
+| Windows | `launchers\make-desktop-shortcut.bat` 더블클릭 → 바탕화면에 `Yoon AI Office` 생성 | 바탕화면 아이콘 더블클릭 (또는 `launchers\start-office.bat`) |
+| Mac | `launchers/make-desktop-shortcut.command` 더블클릭 | 바탕화면 `Yoon AI Office.command` 더블클릭 |
+
+검은 창이 서버이니 **사무실을 쓰는 동안 닫지 마세요.** 창을 닫으면 종료됩니다. 브라우저는 자동으로 열립니다. Mac 에서 "확인되지 않은 개발자" 경고가 나오면 우클릭 → 열기 를 한 번 하세요.
+
 ## 실제 Claude Code 와 연결하기
 
 훅(hook)이 이벤트를 `hooks/emit.js` 로 넘기고, 이 스크립트가 로컬 서버(`127.0.0.1:4317`)에 전달합니다.
