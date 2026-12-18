@@ -105,7 +105,7 @@ function normalize(p, opts) {
     case 'SubagentStop':
       return [{ kind: 'despawn', actor, text: details && p.last_assistant_message ? trunc(p.last_assistant_message, 70) : '작업 완료' }];
     case 'Stop':
-      return [{ kind: 'idle', actor: mainActor, text: '보고 완료' }];
+      return [{ kind: 'idle', actor: mainActor, text: '보고 완료', lastMessage: typeof p.last_assistant_message === 'string' ? p.last_assistant_message.slice(0, 12000) : '' }];
     case 'Notification':
       return [{ kind: 'notify', actor: mainActor, text: details && p.message ? trunc(p.message, 60) : '사장님 확인이 필요합니다' }];
     default:

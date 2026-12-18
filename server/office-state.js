@@ -9,6 +9,7 @@ class OfficeState {
     this.recent = [];
     this.bossText = '';
     this.bossAt = 0;
+    this.lastResult = null; // 메인 Claude 의 마지막 답변(회의 안건으로 불러오기용). 메모리에만 두고 화면 이벤트에는 싣지 않는다.
   }
 
   // 이벤트가 가리키는 직원을 찾는다. agent_id 가 없던 시작 이벤트로 만든 임시 직원(fallback)이
@@ -96,6 +97,7 @@ class OfficeState {
         break;
       case 'idle':
         a.status = 'idle'; a.tool = ''; a.text = ev.text; a.attention = false;
+        if (ev.lastMessage && a.isMain) this.lastResult = { text: ev.lastMessage, ts: now, sessionId: a.sessionId };
         emit({ kind: 'idle', actorId: a.id, text: ev.text, ts: now });
         if (!ev.quiet) this._log(now, a.roleName, 'idle', ev.text);
         break;

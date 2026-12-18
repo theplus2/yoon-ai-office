@@ -5,6 +5,9 @@
 //       (2) 서버가 꺼져 있어도, 느려도 Claude 를 절대 방해하지 않는다 (항상 exit 0, 짧은 타임아웃)
 const http = require('http');
 
+// 사무실 회의실이 띄운 `claude -p` 호출(OFFICE_MEETING=1)은 사무실에 직원으로 나타나면 안 된다.
+if (process.env.OFFICE_MEETING) process.exit(0);
+
 const port = Number(process.env.OFFICE_PORT) || 4317;
 let body = '';
 process.stdin.setEncoding('utf8');
