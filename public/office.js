@@ -98,6 +98,7 @@ function handle(ev) {
       setBubble(a, '출근했습니다', 1600);
       break;
     }
+    case 'rekey': { const a = actors.get(ev.from); if (a) { actors.delete(ev.from); a.id = ev.to; actors.set(ev.to, a); } break; }
     case 'despawn': despawn(ev.actorId, ev.text); break;
     case 'tool': { const a = actors.get(ev.actorId); if (a) { a.status = 'working'; a.attention = false; a.text = ev.text; setBubble(a, ev.text, 60000); } break; }
     case 'toolDone': { const a = actors.get(ev.actorId); if (a) { a.status = 'idle'; if (!ev.ok) { a.flash = 18; setBubble(a, ev.text || '앗, 실패', 1800); } else a.bubbleUntil = performance.now() + 700; } break; }

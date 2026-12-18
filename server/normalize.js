@@ -34,15 +34,15 @@ function basename(p) {
 }
 
 // 화면 공유·캡처(인스타 등)를 고려해 기본값은 '민감 정보 가리기'.
-// details=true 일 때만 명령어·프롬프트 원문 일부를 보여준다.
+// details=true 일 때만 파일명·명령어·프롬프트 원문 일부를 보여준다.
 function summarizeTool(tool, input, details) {
   const i = input && typeof input === 'object' ? input : {};
   switch (tool) {
-    case 'Read': return `읽는 중 ${basename(i.file_path)}`;
+    case 'Read': return details ? `읽는 중 ${basename(i.file_path)}` : '파일 읽는 중';
     case 'Edit':
-    case 'MultiEdit': return `수정 중 ${basename(i.file_path)}`;
-    case 'Write': return `작성 중 ${basename(i.file_path)}`;
-    case 'NotebookEdit': return `노트북 수정 ${basename(i.notebook_path)}`;
+    case 'MultiEdit': return details ? `수정 중 ${basename(i.file_path)}` : '파일 수정 중';
+    case 'Write': return details ? `작성 중 ${basename(i.file_path)}` : '파일 작성 중';
+    case 'NotebookEdit': return details ? `노트북 수정 ${basename(i.notebook_path)}` : '노트북 수정 중';
     case 'Bash': return details ? `실행: ${trunc(i.command, 38)}` : '터미널 작업 중';
     case 'Grep': return details ? `검색: ${trunc(i.pattern, 30)}` : '코드 검색 중';
     case 'Glob': return details ? `파일 찾기: ${trunc(i.pattern, 28)}` : '파일 찾는 중';

@@ -11,26 +11,41 @@ class OfficeState {
     this.bossAt = 0;
   }
 
-  _resolveId(actor) {
-    if (actor.id) return actor.id;
-    // agent_id 가 없는 SubagentStop 대비: 같은 세션·같은 역할 중 가장 오래된 직원
-    let found = null;
-    for (const a of this.actors.values()) {
-      if (!a.isMain && `${a.sessionId}|${a.role}` === actor.fallbackKey) {
-        if (!found || a.since < found.since) found = a;
+  // 이벤트가 가리키는 직원을 찾는다. agent_id 가 없던 시작 이벤트로 만든 임시 직원(fallback)이
+  // 있으면, 나중에 id 가 확인될 때 그 직원을 승계해 같은 사람이 두 명 생기는 것을 막는다.
+  _find(actor, now, events) {
+    if (actor.id) {
+      const hit = this.actors.get(actor.id);
+      if (hit) return hit;
+      if (!actor.isMain) {
+        const fb = this._oldest((a) => a.fallback && a.sessionId === actor.sessionId && a.role === actor.role);
+        if (fb) {
+          this.actors.delete(fb.id);
+          if (events) events.push({ kind: 'rekey', from: fb.id, to: actor.id, ts: now });
+          fb.id = actor.id; fb.fallback = false;
+          this.actors.set(fb.id, fb);
+          return fb;
+        }
       }
+      return null;
     }
-    return found ? found.id : `agent:${actor.fallbackKey}:${Date.now()}`;
+    return this._oldest((a) => !a.isMain && a.sessionId === actor.sessionId && a.role === actor.role);
   }
 
-  _ensure(actor, now) {
-    const id = this._resolveId(actor);
-    let a = this.actors.get(id);
+  _oldest(pred) {
+    let found = null;
+    for (const a of this.actors.values()) if (pred(a) && (!found || a.since < found.since)) found = a;
+    return found;
+  }
+
+  _ensure(actor, now, events) {
+    let a = this._find(actor, now, events);
     let created = false;
     if (!a) {
+      const id = actor.id || `agent:${actor.fallbackKey}:${now}:${this.actors.size}`;
       a = {
         id, role: actor.role, roleName: actor.roleName, agentType: actor.agentType || '',
-        isMain: !!actor.isMain, sessionId: actor.sessionId,
+        isMain: !!actor.isMain, sessionId: actor.sessionId, fallback: !actor.id,
         status: 'idle', text: '', tool: '', attention: false, since: now, lastSeen: now,
       };
       this.actors.set(id, a);
@@ -53,16 +68,15 @@ class OfficeState {
     }
 
     if (ev.kind === 'despawn') {
-      const id = this._resolveId(ev.actor);
-      const a = this.actors.get(id);
+      const a = this._find(ev.actor, now, out);
       if (!a) return out;
-      this.actors.delete(id);
-      emit({ kind: 'despawn', actorId: id, text: ev.text, ts: now });
+      this.actors.delete(a.id);
+      emit({ kind: 'despawn', actorId: a.id, text: ev.text, ts: now });
       this._log(now, a.roleName, 'despawn', ev.text);
       return out;
     }
 
-    const { a, created } = this._ensure(ev.actor, now);
+    const { a, created } = this._ensure(ev.actor, now, out);
     if (created) {
       emit({ kind: 'spawn', actor: this._pub(a), ts: now });
       this._log(now, a.roleName, 'spawn', '출근했습니다');

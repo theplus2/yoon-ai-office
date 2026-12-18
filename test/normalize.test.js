@@ -30,7 +30,9 @@ test('서브에이전트 이벤트는 agent_id 로 별도 직원이 된다', () 
   const [ev] = normalize({ hook_event_name: 'PreToolUse', session_id: 's', agent_id: 'a1', agent_type: 'Explore', tool_name: 'Read', tool_input: { file_path: '/x/y/z.md' } });
   assert.equal(ev.actor.id, 'agent:a1');
   assert.equal(ev.actor.role, 'scout');
-  assert.equal(ev.text, '읽는 중 z.md');
+  assert.equal(ev.text, '파일 읽는 중'); // 기본 모드: 파일명 숨김
+  const [d] = normalize({ hook_event_name: 'PreToolUse', session_id: 's', agent_id: 'a1', agent_type: 'Explore', tool_name: 'Read', tool_input: { file_path: '/x/y/z.md' } }, { details: true });
+  assert.equal(d.text, '읽는 중 z.md');
 });
 
 test('알 수 없거나 깨진 페이로드는 무시', () => {
@@ -65,4 +67,27 @@ test('상태: 오래 소식 없는 직원은 sweep 으로 퇴근 처리', () => 
   normalize({ hook_event_name: 'SessionStart', session_id: 's' }).forEach((e) => st.apply(e, 1000));
   assert.equal(st.sweep(1000 + 16 * 60 * 1000).length, 1);
   assert.equal(st.snapshot().actors.length, 0);
+});
+
+test('상태: id 없는 SubagentStart 후 id 있는 이벤트가 오면 같은 직원으로 승계(중복 출근 방지)', () => {
+  const st = new OfficeState();
+  const run = (p) => normalize(p).flatMap((e) => st.apply(e));
+  run({ hook_event_name: 'SubagentStart', session_id: 's', agent_type: 'Explore' });
+  const evs = run({ hook_event_name: 'PreToolUse', session_id: 's', agent_id: 'a9', agent_type: 'Explore', tool_name: 'Grep', tool_input: { pattern: 'x' } });
+  assert.equal(st.snapshot().actors.length, 1, '직원은 1명이어야 함');
+  assert.equal(st.snapshot().actors[0].id, 'agent:a9');
+  assert.ok(evs.some((e) => e.kind === 'rekey'));
+  run({ hook_event_name: 'SubagentStop', session_id: 's', agent_id: 'a9', agent_type: 'Explore' });
+  assert.equal(st.snapshot().actors.length, 0, '퇴근 후 남는 직원이 없어야 함');
+});
+
+test('상태: 같은 역할 직원 두 명이 각자 id 로 오면 두 명으로 유지', () => {
+  const st = new OfficeState();
+  const run = (p) => normalize(p).flatMap((e) => st.apply(e));
+  run({ hook_event_name: 'SubagentStart', session_id: 's', agent_id: 'a1', agent_type: 'Explore' });
+  run({ hook_event_name: 'SubagentStart', session_id: 's', agent_id: 'a2', agent_type: 'Explore' });
+  assert.equal(st.snapshot().actors.length, 2);
+  run({ hook_event_name: 'SubagentStop', session_id: 's', agent_id: 'a1', agent_type: 'Explore' });
+  assert.equal(st.snapshot().actors.length, 1);
+  assert.equal(st.snapshot().actors[0].id, 'agent:a2');
 });
