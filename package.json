@@ -1,0 +1,15 @@
+{
+  "name": "yoon-ai-office",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code 서브에이전트 활동을 픽셀 사무실로 보여주는 로컬 대시보드 (1단계)",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/server.js",
+    "demo": "node scripts/demo-trigger.js",
+    "hooks:print": "node scripts/print-hooks.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "license": "UNLICENSED"
+}

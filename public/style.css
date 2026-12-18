@@ -1,0 +1,40 @@
+:root { --bg:#161a24; --panel:#1f2433; --line:#2d3450; --txt:#e8ebf4; --mute:#8d96b3; --accent:#f2b632; --ok:#3fb67a; --bad:#e5584f; }
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--bg); color:var(--txt); font-family: 'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif; }
+header { display:flex; justify-content:space-between; align-items:center; padding:12px 20px; border-bottom:1px solid var(--line); }
+h1 { margin:0; font-size:18px; } h1 small { color:var(--mute); font-weight:500; font-size:12px; margin-left:8px; }
+.right { display:flex; gap:12px; align-items:center; font-size:13px; }
+#conn.ok { color:var(--ok); } #conn.bad { color:var(--bad); }
+button { background:var(--accent); color:#2a2000; border:0; border-radius:8px; padding:7px 14px; font-weight:700; cursor:pointer; font-family:inherit; }
+button.on { background:#3b4263; color:var(--txt); }
+button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+main { display:grid; grid-template-columns: minmax(0,1fr) 340px; gap:16px; padding:16px 20px; max-width:1500px; margin:0 auto; }
+.frame { position:relative; border:3px solid #0c0f17; border-radius:10px; overflow:hidden; background:#000; box-shadow:0 8px 30px rgba(0,0,0,.4); }
+canvas { display:block; width:100%; height:auto; image-rendering:pixelated; image-rendering:crisp-edges; }
+#overlay { position:absolute; inset:0; pointer-events:none; --s:3; font-size:calc(var(--s) * 4px); }
+.hint { color:var(--mute); font-size:12px; margin:10px 2px 0; line-height:1.5; }
+.tag { position:absolute; transform:translateX(-50%); white-space:nowrap; font-size:max(10px, 0.95em); color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.6); }
+.tag.room { font-weight:700; letter-spacing:.02em; opacity:.92; }
+.tag.room.soon { opacity:.8; font-weight:600; }
+.tag.plate { background:rgba(20,24,36,.72); padding:0 .5em; border-radius:.4em; font-size:max(9px, 0.85em); }
+.bubble { position:absolute; transform:translate(-50%,-100%); background:#fff; color:#1b1f2c; padding:.25em .7em; border-radius:.7em; font-size:max(10px, 1em); max-width:34em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 2px 0 rgba(0,0,0,.25); opacity:0; transition:opacity .15s; z-index:2; }
+.bubble::after { content:''; position:absolute; left:50%; bottom:-.35em; width:.7em; height:.7em; background:inherit; transform:translateX(-50%) rotate(45deg); }
+.bubble.show { opacity:1; }
+.bubble.attn { background:#ffe8a3; animation: blink .9s steps(2) infinite; }
+.bubble.boss { background:#2a2f3a; color:#fff; }
+@keyframes blink { 50% { background:#fff; } }
+aside { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; max-height:calc(100vh - 90px); overflow:auto; }
+aside h2 { margin:4px 0 8px; font-size:13px; color:var(--mute); text-transform:none; display:flex; align-items:center; gap:8px; }
+.badge { background:#3b4263; color:var(--txt); border-radius:99px; padding:1px 8px; font-size:11px; }
+ul { list-style:none; margin:0 0 14px; padding:0; }
+#roster li { display:grid; grid-template-columns:12px 1fr; column-gap:8px; padding:8px 10px; border-radius:8px; background:#252b3f; margin-bottom:6px; font-size:13px; }
+#roster li .tx { grid-column:2; color:var(--mute); font-size:12px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#roster li.work .tx { color:var(--ok); } #roster li.attn { outline:1px solid var(--accent); } #roster li.attn .tx { color:var(--accent); }
+#roster li.empty { display:block; color:var(--mute); font-size:12px; line-height:1.6; background:transparent; border:1px dashed var(--line); }
+.dot { width:10px; height:10px; border-radius:50%; align-self:center; }
+#log li { display:grid; grid-template-columns:auto 18px auto 1fr; gap:6px; font-size:12px; padding:5px 2px; border-bottom:1px solid rgba(255,255,255,.04); align-items:baseline; }
+#log time { color:var(--mute); font-variant-numeric:tabular-nums; font-size:11px; }
+#log .tx { color:#c9d0e6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#log li.fail .tx, #log li.notify .tx { color:#ffb3ad; }
+@media (max-width: 980px) { main { grid-template-columns:1fr; } aside { max-height:none; } }
+@media (prefers-reduced-motion: reduce) { .bubble.attn { animation:none; } }
